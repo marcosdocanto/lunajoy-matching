@@ -6,7 +6,11 @@ This three-step intake lets the patient see that trade-off, compare clinicians a
 
 [Architecture](docs/architecture.md) · [Ranking and worked example](docs/matching.md) · [OpenAPI](docs/openapi.yaml) · [Verification](docs/verification.md)
 
-![LunaJoy intake on desktop](docs/images/intake.png)
+<p align="center">
+  <a href="docs/images/mobile-intake.png"><img src="docs/images/mobile-intake.png" width="32%" alt="Step 1 of 3. Choose therapy in New York and English."></a>
+  <a href="docs/images/mobile-preferences.png"><img src="docs/images/mobile-preferences.png" width="32%" alt="Step 2 of 3. Choose support needs, clinician gender and insurance."></a>
+  <a href="docs/images/mobile-timing.png"><img src="docs/images/mobile-timing.png" width="32%" alt="Step 3 of 3. Choose how soon to start and preferred times."></a>
+</p>
 
 ## Run locally
 
