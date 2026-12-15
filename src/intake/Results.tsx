@@ -188,7 +188,13 @@ export function Results({
             </button>
           ))}
         </div>
-        <p id="summary" ref={summary}>
+        <p
+          id="summary"
+          ref={summary}
+          className={
+            data?.rows.some((row) => row.available) ? "comparison" : undefined
+          }
+        >
           {failed ? "Check the local server and try again." : data?.summary}
         </p>
       </div>
@@ -242,9 +248,6 @@ export function Results({
             Start over
           </button>
         </div>
-        <p id="notice" hidden={!hasRows}>
-          Confirm coverage with your insurer before booking.
-        </p>
       </footer>
       {zonePicker && (
         <TimeZones

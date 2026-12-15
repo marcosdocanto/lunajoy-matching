@@ -309,13 +309,6 @@ h2 {
   color: var(--secondary);
   text-wrap: pretty;
 }
-/* Keep the first result still as the comparison wraps on small screens. */
-@media (max-width: 519px) {
-  #summary:not(:empty) {
-    min-height: 2lh;
-    align-content: center;
-  }
-}
 #summary:empty {
   display: none;
 }
@@ -360,7 +353,6 @@ h3 {
 }
 .about p,
 .time .opening-label,
-#notice,
 .explanation p,
 small,
 .empty p {
@@ -549,11 +541,6 @@ time b {
 }
 small {
   font-size: 13px;
-}
-#notice {
-  font-size: 13px;
-  margin-top: 12px;
-  text-wrap: pretty;
 }
 .empty {
   padding: 36px 0;
@@ -770,9 +757,6 @@ header {
 article:first-child {
   z-index: 1;
 }
-#notice {
-  padding-bottom: 8px;
-}
 .time time {
   overflow-wrap: anywhere;
 }
@@ -809,7 +793,7 @@ h1 {
 }
 #choices {
   display: grid;
-  gap: 29px;
+  gap: 36px;
   margin: 30px 0 32px;
 }
 #choices fieldset {
@@ -904,10 +888,6 @@ legend small {
   }
   .results-footer {
     padding-top: 16px;
-  }
-  #results #notice {
-    margin-top: 14px;
-    font-size: 13px;
   }
   .result-options {
     gap: 8px;
@@ -1376,7 +1356,7 @@ legend small {
   }
   #choices {
     margin-block: 22px 25px;
-    gap: 23px;
+    gap: 29px;
   }
   .pair button {
     padding-bottom: 16px;
@@ -1404,7 +1384,7 @@ legend small {
   }
   #choices {
     margin-block: 24px;
-    gap: 24px;
+    gap: 30px;
   }
   .pair {
     gap: 11px;
@@ -1491,7 +1471,7 @@ html[data-keyboard] *::after {
     margin-bottom: 18px;
   }
   #choices {
-    gap: 19px;
+    gap: 24px;
   }
   header {
     min-height: 64px;
@@ -1826,6 +1806,9 @@ html[data-keyboard] *::after {
   .overview {
     padding-block: 6px 16px;
   }
+  #summary.comparison {
+    display: none;
+  }
   .profile {
     column-gap: 16px;
     padding-block: 22px;
@@ -2029,9 +2012,20 @@ html[data-keyboard] *::after {
     flex-direction: column;
     margin-block: clamp(14px, 3.4svh, 36px) 0;
   }
+  /* Share spare height with the space above the heading, without forcing a scroll. */
+  #intake::before {
+    content: "";
+    flex: 0.45 0 0;
+    max-height: 14px;
+  }
   #choices {
-    gap: clamp(21px, 3.2svh, 32px);
-    margin-block: clamp(22px, 3.4svh, 34px) 12px;
+    gap: clamp(30px, 4.5svh, 44px);
+    margin-block: clamp(24px, 3.8svh, 38px) 8px;
+  }
+  /* The care step has two stacked cards above the state and language controls. */
+  #choices:has([data-field="appointment_type"]) {
+    gap: clamp(16px, 12svh - 65px, 42px);
+    margin-bottom: clamp(1px, 5svh - 34px, 5px);
   }
   #choices legend {
     font-size: clamp(14px, 4.1vw, 16px);
@@ -2183,14 +2177,14 @@ html[data-keyboard] *::after {
     margin-top: 14px;
   }
   #choices {
-    gap: 18px;
-    margin-block: 20px 8px;
+    gap: 27px;
+    margin-block: 22px 6px;
   }
   #choices legend {
     margin-bottom: 9px;
   }
   .pair {
-    gap: 9px;
+    gap: 11px;
   }
   .pair button {
     padding-block: 6px;
@@ -2210,6 +2204,15 @@ html[data-keyboard] *::after {
   }
 }
 
+/* Give the two care options more room until the residence and language fields appear. */
+[data-field="appointment_type"] .stage-art {
+  transition: height 0.36s var(--move);
+}
+@media (min-width: 576px) {
+  #intake:has(#navigation[hidden]) .stage-art {
+    height: clamp(148px, 20svh, 194px);
+  }
+}
 @media (max-width: 575px) {
   #intake {
     transition: padding-top 0.36s var(--move);
@@ -2219,9 +2222,20 @@ html[data-keyboard] *::after {
   }
   #intake:has(#navigation[hidden]) .pair button {
     padding-block: clamp(14px, 2.9svh, 28px);
+    grid-template-columns: clamp(86px, 29vw, 144px) 1fr 21px;
+  }
+  #intake:has(#navigation[hidden]) .stage-art {
+    height: clamp(96px, min(31vw, 15svh), 148px);
+  }
+  #intake:has(#navigation[hidden]) .pair strong {
+    font-size: clamp(20px, 5.6vw, 24px);
+  }
+  [data-field="appointment_type"] .pair strong {
+    transition: font-size 0.36s var(--move);
   }
   .pair button {
     transition:
+      grid-template-columns 0.36s var(--move),
       padding-block 0.36s var(--move),
       transform 0.16s var(--snap);
   }
@@ -2237,8 +2251,8 @@ html[data-keyboard] *::after {
     padding-top: 12px;
   }
   #choices {
-    gap: 15px;
-    margin-block: 16px 8px;
+    gap: 21px;
+    margin-block: 17px 1px;
   }
   .picks {
     gap: 6px;

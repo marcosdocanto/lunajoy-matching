@@ -6,10 +6,10 @@ A patient wants to compare plan participation, availability and personal fit wit
 
 | Step | Decision | Behavior |
 | --- | --- | --- |
-| Care | Therapy or medication, state of residence, language | Show residence and language after service selection. Allow manual choices even if the browser suggests defaults. |
-| Preferences | Plan, optional needs and clinician gender | Changing to medication clears and hides clinical needs. Declining a preference removes it from scoring. |
+| Care | Therapy or medication, state of residence, language | Shrink the care cards and show residence and language after service selection. Allow manual choices even if the browser suggests defaults. |
+| Preferences | Optional needs, clinician gender preference and insurance plan | Changing to medication clears and hides clinical needs. Declining a preference removes it from scoring. |
 | Timing | Flexible or immediate, optional time windows | Allow multiple windows. Use the device’s time zone and expose an editable time zone in results. |
-| Results | Compare eligible clinicians | Open the first explanation by default. Every explanation can be collapsed. Switching urgency reranks the same preferences. |
+| Results | Compare eligible clinicians | Open the first explanation by default. Every explanation can be collapsed. Switching urgency reranks the same preferences. A short comparison appears on desktop when there is a trade-off between timing and insurance. Error and availability notices remain visible on all screens. |
 | Schedule preview | Inspect open times | Display starts in the chosen time zone, grouped by day. A selection remains in the current page only. Starting over clears it. |
 
 ## What success looks like

@@ -28,7 +28,6 @@ import {
   type Draft,
   featured,
   preferredLanguage,
-  recap,
   stateName,
 } from "./preferences";
 
@@ -369,7 +368,11 @@ export function IntakeForm({
       <h1 id="title" tabIndex={-1} ref={title}>
         {headings[step]}
       </h1>
-      <p id="hint">{recap(step, answer)}</p>
+      {step === 0 && (
+        <p id="hint">
+          We’ll look for clinicians licensed in the state where you live.
+        </p>
+      )}
       <div id="choices" key={step} onClick={animateChoice}>
         {step === 0 && (
           <>
@@ -425,19 +428,6 @@ export function IntakeForm({
         )}
         {step === 1 && (
           <>
-            <Group
-              field="insurance_provider"
-              prompt="Who’s your insurer?"
-              options={plans}
-              selected={insurance_provider}
-              pick={(insurance_provider) => edit({ insurance_provider })}
-              render={(plan) => (
-                <>
-                  <InsurerLogo plan={plan} />
-                  <Tick />
-                </>
-              )}
-            />
             {appointment_type === "therapy" && (
               <Group
                 field="clinical_needs"
@@ -480,6 +470,19 @@ export function IntakeForm({
                   setDeclinedGender(!declinedGender);
                 },
               }}
+            />
+            <Group
+              field="insurance_provider"
+              prompt="Who’s your insurer?"
+              options={plans}
+              selected={insurance_provider}
+              pick={(insurance_provider) => edit({ insurance_provider })}
+              render={(plan) => (
+                <>
+                  <InsurerLogo plan={plan} />
+                  <Tick />
+                </>
+              )}
             />
           </>
         )}

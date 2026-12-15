@@ -8,6 +8,8 @@ test("care reveals residence and language, with keyboard access to all states", 
   page,
 }) => {
   await expect(page.locator("header .account")).toContainText("Sofia Alves");
+  const hint = page.locator("#hint");
+  await expect(hint).toContainText("licensed in the state where you live");
   const next = page.locator("#next");
   await expect(next).toBeHidden();
   await expectFits(page);
@@ -25,14 +27,20 @@ test("care reveals residence and language, with keyboard access to all states", 
   await expect(choice(page, "WY")).toHaveAttribute("aria-pressed", "true");
   await next.press("Enter");
   await expect(page.locator("#title")).toBeFocused();
-  await expect(page.locator("#hint")).toContainText("Wyoming");
+  await expect(hint).toHaveCount(0);
+  await expect(page.locator("#choices fieldset").last()).toHaveAttribute(
+    "data-field",
+    "insurance_provider",
+  );
   await expect(next).toBeDisabled();
   await expectFits(page);
   await choice(page, "aetna").press("Space");
   await next.press("Enter");
+  await expect(hint).toHaveCount(0);
   await expect(next).toBeDisabled();
   await expectFits(page);
   await page.locator("#home").click();
+  await expect(hint).toBeVisible();
   await expect(next).toBeHidden();
   await expect(page.locator("#intake [aria-pressed=true]")).toHaveCount(0);
 });
@@ -81,6 +89,10 @@ test("switching to medication drops therapy needs and finds Portuguese-speaking 
   await select(page, "medication");
   await next.click();
   await expect(page.locator("[data-field=clinical_needs]")).toHaveCount(0);
+  await expect(page.locator("#choices fieldset").last()).toHaveAttribute(
+    "data-field",
+    "insurance_provider",
+  );
   await next.click();
   await select(page, "immediate");
   const request = page.waitForRequest("**/match");

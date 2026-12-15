@@ -30,7 +30,7 @@ docker run --rm -p 127.0.0.1:3481:3481 -v lunajoy-data:/app/.local lunajoy-match
 ## Try the ranking
 
 1. Choose **Therapy**, **New York** and **English**.
-2. Choose **Aetna**, **Anxiety**, **Trauma** and **Woman**.
+2. Choose **Anxiety**, **Trauma**, **Woman** and **Aetna**.
 3. Choose **I’m flexible** and **Morning**, then **Find my matches**. If needed, use the time zone control below the list to select **America/New York**.
 4. Compare Maya Chen with Nora Ellis. Switch to **I’d like it soon**. Expand **Why** to see the score and matching preferences. **Schedule** previews a time without reserving it.
 

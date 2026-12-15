@@ -139,5 +139,4 @@ export function showMatches() {
       70 + stagger,
     );
   });
-  enter($("#notice"), 170, 4);
 }

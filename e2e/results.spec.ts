@@ -51,7 +51,8 @@ test("the leading explanation follows the NY ranking and supports keyboard discl
   await expect(first.locator(".score")).toContainText(/\b79\s*\/\s*100/);
   await expect(first.locator("[data-insurer=aetna]")).toHaveCount(0);
   const summary = page.locator("#summary");
-  await expect(summary).toBeVisible();
+  if (test.info().project.name === "mobile") await expect(summary).toBeHidden();
+  else await expect(summary).toBeVisible();
   await expect(summary).toContainText(/Nora.*Aetna isn[’']t listed/);
   await expect(page.locator("#status")).toContainText("Nora Ellis");
   await expectFits(page);
@@ -197,6 +198,7 @@ test("retry keeps the intake, and an empty response offers a way back to edit it
   const original = page.waitForRequest("**/match");
   await search(page);
   await expect(page.locator("#retry")).toBeVisible();
+  await expect(page.locator("#summary")).toBeVisible();
   await page.route(
     "**/match",
     (route) =>
@@ -249,6 +251,7 @@ test("a refresh discards canceled previews and explains a fully closed schedule"
   const roster = page.waitForRequest("**/clinicians");
   await page.locator("[data-time=immediate]").click();
   await roster;
+  await expect(page.locator("#summary")).toBeVisible();
   await expect(page.locator("#summary")).toContainText(
     "No openings in the next 14 days",
   );
