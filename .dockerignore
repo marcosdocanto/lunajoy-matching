@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!next.config.mjs
+!config/
+!data/
+!public/
+!scripts/
+!src/
+!docs/
+docs/*
+!docs/examples/
+!tests/
+!vitest.config.mjs
+!playwright.config.ts

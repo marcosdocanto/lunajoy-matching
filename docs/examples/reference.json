@@ -1,0 +1,49 @@
+{
+  "evaluated_at": "2027-01-12T14:00:00Z",
+  "intake": {
+    "state": "NY",
+    "language": "en",
+    "insurance_provider": "aetna",
+    "gender_preference": "woman",
+    "appointment_type": "therapy",
+    "clinical_needs": ["anxiety", "trauma"],
+    "preferred_time_slots": ["morning"],
+    "urgency_level": "flexible",
+    "time_zone": "America/New_York"
+  },
+  "directory": [
+    {
+      "clinician_id": "c01", "full_name": "Maya Chen", "gender": "woman",
+      "languages": ["en"], "specialties": ["anxiety", "trauma"],
+      "services": ["therapy"], "licensed_states": ["NY"],
+      "plans": [{"state": "NY", "service": "therapy", "plan": "aetna"}]
+    },
+    {
+      "clinician_id": "c02", "full_name": "Nora Ellis", "gender": "woman",
+      "languages": ["en"], "specialties": ["anxiety", "trauma"],
+      "services": ["therapy"], "licensed_states": ["NY"],
+      "plans": [{"state": "NY", "service": "therapy", "plan": "cigna"}]
+    },
+    {
+      "clinician_id": "c03", "full_name": "Iris Park", "gender": "woman",
+      "languages": ["en"], "specialties": ["anxiety", "trauma"],
+      "services": ["therapy"], "licensed_states": ["FL"],
+      "plans": [{"state": "FL", "service": "therapy", "plan": "aetna"}]
+    }
+  ],
+  "scheduler_source": {
+    "version": "fixture-1",
+    "as_of": "2027-01-12T14:00:00Z",
+    "service": "therapy",
+    "rows": [
+      {"clinician_id": "c01", "booked": 2, "capacity": 10, "slots": [{"starts_at": "2027-01-14T14:00:00Z", "open": true}]},
+      {"clinician_id": "c02", "booked": 2, "capacity": 10, "slots": [{"starts_at": "2027-01-12T14:45:00Z", "open": true}]},
+      {"clinician_id": "c03", "booked": 2, "capacity": 10, "slots": [{"starts_at": "2027-01-12T14:15:00Z", "open": true}]}
+    ]
+  },
+  "expected": {
+    "flexible": [["c01", 81], ["c02", 69]],
+    "immediate": [["c02", 79], ["c01", 75]],
+    "flexible_without_optional_fields": [["c01", 71], ["c02", 52]]
+  }
+}

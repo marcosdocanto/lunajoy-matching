@@ -1,0 +1,26 @@
+{
+  "version": "v1",
+  "flexible": {
+    "plan": 30,
+    "access": 30,
+    "focus": 20,
+    "window": 10,
+    "gender": 5,
+    "capacity": 5
+  },
+  "immediate": {
+    "plan": 20,
+    "access": 40,
+    "focus": 20,
+    "window": 10,
+    "gender": 5,
+    "capacity": 5
+  },
+  "access": [
+    [1, 1],
+    [24, 0.8],
+    [72, 0.4],
+    [336, 0.1]
+  ],
+  "suppressed": ["c09"]
+}

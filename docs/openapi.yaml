@@ -1,0 +1,236 @@
+openapi: 3.1.0
+info:
+  title: LunaJoy clinician matching
+  version: 1.1.0
+  description: Public matching API for synthetic data.
+paths:
+  /clinicians:
+    get:
+      operationId: listClinicians
+      summary: List public synthetic clinician profiles
+      responses:
+        '200':
+          description: Active public profiles, without schedule, utilization or internal rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Clinician' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /match:
+    post:
+      operationId: matchClinicians
+      summary: Rank eligible clinicians using one schedule snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Intake' }
+            example:
+              state: NY
+              language: en
+              gender_preference: woman
+              insurance_provider: aetna
+              appointment_type: therapy
+              clinical_needs: [anxiety, trauma]
+              preferred_time_slots: [morning]
+              urgency_level: flexible
+              time_zone: America/New_York
+      responses:
+        '200':
+          description: Ordered results, possibly empty. The example uses the small reference directory.
+          headers:
+            X-Explain-Token:
+              description: Opaque bearer token returned only for a nonempty result. Expires after 15 minutes.
+              schema: { type: string }
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Match' }
+              example:
+                match_id: 8efc71ee-0566-4c6b-99a5-bf7ee1315b8f
+                evaluated_at: '2027-01-12T14:00:00Z'
+                time_zone: America/New_York
+                results:
+                  - clinician_id: c01
+                    full_name: Maya Chen
+                    score: 81
+                    available: true
+                    open_slots: ['2027-01-14T14:00:00Z']
+                    next_slot: '2027-01-14T14:00:00Z'
+                    next_preferred_slot: '2027-01-14T14:00:00Z'
+                    insurance_listed: true
+                    overlapping_attributes: [NY, en, therapy, aetna, anxiety, trauma, morning, woman]
+                    unmatched_needs: []
+                    explanation: Offers therapy in English, lists Aetna and has a morning opening on January 14.
+                  - clinician_id: c02
+                    full_name: Nora Ellis
+                    score: 69
+                    available: true
+                    open_slots: ['2027-01-12T14:45:00Z']
+                    next_slot: '2027-01-12T14:45:00Z'
+                    next_preferred_slot: '2027-01-12T14:45:00Z'
+                    insurance_listed: false
+                    overlapping_attributes: [NY, en, therapy, anxiety, trauma, morning, woman]
+                    unmatched_needs: []
+                    explanation: Offers therapy in English and has a morning opening today. Aetna is not listed.
+        '422':
+          description: Intake validation failed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                request_id: 6cd20bbc-033b-4a4c-a83d-1bec55440220
+                code: invalid_intake
+                fields: [state, language]
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /match/explain:
+    get:
+      operationId: explainMatch
+      summary: Retrieve the saved explanation for the original top match
+      description: Use the X-Explain-Token from POST /match as a bearer token. The server does not rerun matching.
+      security:
+        - ExplainToken: []
+      responses:
+        '200':
+          description: Original top result
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Explanation' }
+        '404':
+          description: No explanation for this token, including missing, invalid and expired tokens
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    ExplainToken:
+      type: http
+      scheme: bearer
+  responses:
+    Unavailable:
+      description: Temporary source or audit failure. Retry without changing the intake.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            request_id: 3a261162-a332-475b-8895-8dc3e030eb0f
+            code: temporarily_unavailable
+            fields: []
+  schemas:
+    State:
+      type: string
+      enum: [AL, AK, AZ, AR, CA, CO, CT, DE, DC, FL, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS, MO, MT, NE, NV, NH, NJ, NM, NY, NC, ND, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VT, VA, WA, WV, WI, WY]
+    Language: { type: string, enum: [en, es, pt] }
+    Gender: { type: string, enum: [woman, man, nonbinary] }
+    Plan: { type: string, enum: [aetna, cigna, united] }
+    Service: { type: string, enum: [therapy, medication] }
+    Needs:
+      type: array
+      maxItems: 20
+      items: { type: string, enum: [anxiety, depression, trauma, perinatal, couples] }
+    Zone:
+      type: string
+      description: Validate against supported IANA time zone identifiers on the server.
+      minLength: 1
+      maxLength: 100
+    Intake:
+      type: object
+      additionalProperties: false
+      required: [state, language, insurance_provider, appointment_type, urgency_level]
+      properties:
+        state: { $ref: '#/components/schemas/State' }
+        language: { $ref: '#/components/schemas/Language' }
+        gender_preference: { $ref: '#/components/schemas/Gender' }
+        insurance_provider: { $ref: '#/components/schemas/Plan' }
+        appointment_type: { $ref: '#/components/schemas/Service' }
+        clinical_needs:
+          $ref: '#/components/schemas/Needs'
+          description: Deduplicated for therapy. Valid entries ignored for medication.
+        preferred_time_slots:
+          type: array
+          maxItems: 12
+          items: { type: string, enum: [morning, afternoon, evening] }
+        urgency_level: { type: string, enum: [immediate, flexible] }
+        time_zone:
+          $ref: '#/components/schemas/Zone'
+          default: UTC
+          description: IANA time zone for preferences and local dates. Defaults to UTC only when omitted.
+    Clinician:
+      type: object
+      additionalProperties: false
+      required: [clinician_id, full_name, gender, languages, specialties, services, licensed_states, plans]
+      properties:
+        clinician_id: { type: string, minLength: 1 }
+        full_name: { type: string, minLength: 1 }
+        gender: { $ref: '#/components/schemas/Gender' }
+        languages: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Language' } }
+        specialties: { $ref: '#/components/schemas/Needs' }
+        services: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Service' } }
+        licensed_states: { type: array, minItems: 1, items: { $ref: '#/components/schemas/State' } }
+        plans:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [state, service, plan]
+            properties:
+              state: { $ref: '#/components/schemas/State' }
+              service: { $ref: '#/components/schemas/Service' }
+              plan: { $ref: '#/components/schemas/Plan' }
+    Match:
+      type: object
+      additionalProperties: false
+      required: [match_id, evaluated_at, time_zone, results]
+      properties:
+        match_id: { type: string, format: uuid }
+        evaluated_at: { type: string, format: date-time }
+        time_zone: { $ref: '#/components/schemas/Zone' }
+        results: { type: array, items: { $ref: '#/components/schemas/Result' } }
+    Result:
+      type: object
+      additionalProperties: false
+      required: [clinician_id, full_name, score, available, open_slots, next_slot, next_preferred_slot, insurance_listed, overlapping_attributes, unmatched_needs, explanation]
+      properties:
+        clinician_id: { type: string, minLength: 1 }
+        full_name: { type: string, minLength: 1 }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        available: { type: boolean }
+        open_slots:
+          type: array
+          description: Unique open starts for the requested service in chronological UTC order, after evaluated_at through 14 days inclusive. The first start equals next_slot. An empty list means unavailable.
+          uniqueItems: true
+          items: { type: string, format: date-time }
+        next_slot: { type: [string, 'null'], format: date-time }
+        next_preferred_slot: { type: [string, 'null'], format: date-time }
+        insurance_listed: { type: boolean }
+        overlapping_attributes: { type: array, uniqueItems: true, items: { type: string } }
+        unmatched_needs: { $ref: '#/components/schemas/Needs' }
+        explanation: { type: string, minLength: 1 }
+      if:
+        properties: { available: { const: false } }
+      then:
+        properties: { open_slots: { maxItems: 0 }, next_slot: { type: 'null' }, next_preferred_slot: { type: 'null' } }
+      else:
+        properties: { open_slots: { minItems: 1 }, next_slot: { type: string } }
+    Explanation:
+      type: object
+      additionalProperties: false
+      required: [match_id, clinician_id, explanation]
+      properties:
+        match_id: { type: string, format: uuid }
+        clinician_id: { type: string, minLength: 1 }
+        explanation: { type: string, minLength: 1 }
+    Error:
+      type: object
+      additionalProperties: false
+      required: [request_id, code, fields]
+      properties:
+        request_id: { type: string, format: uuid }
+        code: { type: string, enum: [invalid_intake, temporarily_unavailable, not_found] }
+        fields: { type: array, items: { type: string } }
