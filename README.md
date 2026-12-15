@@ -4,7 +4,7 @@ Maya lists the patient’s insurance plan and has an opening in two days. Nora h
 
 This three-step intake lets the patient see that trade-off, compare clinicians and inspect the reasons for each match. The server checks eligibility, reads the latest simulated schedule and ranks everyone who qualifies. All profiles and appointment times are fictional. Use synthetic preferences only.
 
-[Architecture](docs/architecture.md) · [Ranking and worked example](docs/matching.md) · [OpenAPI](docs/openapi.yaml) · [Verification](docs/verification.md)
+**[Live demo](https://marcosdocanto.com/lunajoy)** · [Architecture](docs/architecture.md) · [Ranking and worked example](docs/matching.md) · [OpenAPI](docs/openapi.yaml) · [Verification](docs/verification.md)
 
 <p align="center">
   <a href="docs/images/mobile-intake.png"><img src="docs/images/mobile-intake.png" width="32%" alt="Step 1 of 3. Choose therapy in New York and English."></a>
